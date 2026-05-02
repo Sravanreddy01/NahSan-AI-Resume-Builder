@@ -1,0 +1,59 @@
+<svg width="1400" height="900" viewBox="0 0 1400 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F8FAFC"/>
+      <stop offset="1" stop-color="#F1F5FF"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#0D9488"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="1400" height="900" rx="40" fill="url(#bg)"/>
+
+  <rect x="110" y="90" width="1180" height="720" rx="34" fill="#FFFFFF" stroke="#0F172A" stroke-opacity="0.10" stroke-width="2"/>
+  <rect x="110" y="90" width="1180" height="10" fill="url(#accent)"/>
+
+  <!-- Left: Prep checklist -->
+  <rect x="160" y="170" width="760" height="590" rx="28" fill="#FFFFFF" stroke="#0F172A" stroke-opacity="0.10" stroke-width="2"/>
+  <rect x="190" y="210" width="280" height="18" rx="9" fill="#2563EB" fill-opacity="0.16"/>
+  <rect x="190" y="244" width="620" height="12" rx="6" fill="#0F172A" fill-opacity="0.08"/>
+  <rect x="190" y="266" width="560" height="12" rx="6" fill="#0F172A" fill-opacity="0.07"/>
+
+  <!-- Questions -->
+  <rect x="190" y="320" width="680" height="96" rx="20" fill="url(#accent)" fill-opacity="0.08" stroke="#0F172A" stroke-opacity="0.08" stroke-width="2"/>
+  <rect x="220" y="348" width="520" height="12" rx="6" fill="#0F172A" fill-opacity="0.08"/>
+  <rect x="220" y="372" width="620" height="10" rx="5" fill="#0F172A" fill-opacity="0.06"/>
+
+  <rect x="190" y="432" width="680" height="96" rx="20" fill="#FFFFFF" stroke="#0F172A" stroke-opacity="0.10" stroke-width="2"/>
+  <rect x="220" y="460" width="470" height="12" rx="6" fill="#0F172A" fill-opacity="0.08"/>
+  <rect x="220" y="484" width="610" height="10" rx="5" fill="#0F172A" fill-opacity="0.06"/>
+
+  <rect x="190" y="544" width="680" height="96" rx="20" fill="#FFFFFF" stroke="#0F172A" stroke-opacity="0.10" stroke-width="2"/>
+  <rect x="220" y="572" width="540" height="12" rx="6" fill="#0F172A" fill-opacity="0.08"/>
+  <rect x="220" y="596" width="600" height="10" rx="5" fill="#0F172A" fill-opacity="0.06"/>
+
+  <!-- Right: Mic panel -->
+  <rect x="950" y="170" width="300" height="590" rx="28" fill="#FFFFFF" stroke="#0F172A" stroke-opacity="0.10" stroke-width="2"/>
+
+  <rect x="980" y="210" width="180" height="14" rx="7" fill="#0D9488" fill-opacity="0.18"/>
+  <rect x="980" y="238" width="240" height="10" rx="5" fill="#0F172A" fill-opacity="0.07"/>
+
+  <!-- Microphone -->
+  <rect x="1040" y="300" width="120" height="220" rx="60" fill="url(#accent)" fill-opacity="0.16" stroke="#0F172A" stroke-opacity="0.08" stroke-width="2"/>
+  <rect x="1062" y="322" width="76" height="150" rx="38" fill="#FFFFFF" stroke="#0F172A" stroke-opacity="0.10" stroke-width="2"/>
+  <rect x="1078" y="340" width="44" height="10" rx="5" fill="#2563EB" fill-opacity="0.22"/>
+  <rect x="1078" y="360" width="44" height="10" rx="5" fill="#0D9488" fill-opacity="0.18"/>
+  <rect x="1078" y="380" width="44" height="10" rx="5" fill="#2563EB" fill-opacity="0.16"/>
+  <rect x="1078" y="400" width="44" height="10" rx="5" fill="#0D9488" fill-opacity="0.16"/>
+  <rect x="1090" y="520" width="20" height="70" rx="10" fill="#0F172A" fill-opacity="0.10"/>
+  <rect x="1045" y="580" width="110" height="22" rx="11" fill="#0F172A" fill-opacity="0.08"/>
+
+  <!-- Tip cards -->
+  <rect x="980" y="640" width="240" height="44" rx="14" fill="#2563EB" fill-opacity="0.10"/>
+  <rect x="996" y="656" width="160" height="12" rx="6" fill="#2563EB" fill-opacity="0.35"/>
+  <rect x="980" y="694" width="240" height="44" rx="14" fill="#0D9488" fill-opacity="0.10"/>
+  <rect x="996" y="710" width="170" height="12" rx="6" fill="#0D9488" fill-opacity="0.35"/>
+</svg>
+

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sign in to Nahsan — your professional career workspace.">
+    <title>Nahsan | Secure Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        :root {
+            --primary: #22d3ee;
+            --primary-dark: #0891b2;
+            --primary-light: #67e8f9;
+            --accent: #8b5cf6;
+            --bg-dark: #000000;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --text-primary: #ffffff;
+            --text-muted: #94a3b8;
+            --border: rgba(34, 211, 238, 0.2);
+            --font: 'Outfit', sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font);
+            background: #02030b;
+            overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+            min-height: 100vh; color: var(--text-primary);
+            padding: 24px;
+        }
+
+        #auth-canvas {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; z-index: 0;
+            background:
+                linear-gradient(135deg, #020617 0%, #06153a 38%, #35004d 76%, #06020f 100%);
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+        body::before {
+            background:
+                linear-gradient(90deg, rgba(34,211,238,0.08) 1px, transparent 1px),
+                linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+                radial-gradient(circle at 72% 22%, rgba(236,72,153,0.28), transparent 34%),
+                radial-gradient(circle at 18% 78%, rgba(34,211,238,0.18), transparent 36%);
+            background-size: 72px 72px, 72px 72px, 100% 100%, 100% 100%;
+            mix-blend-mode: screen;
+            opacity: 0.64;
+        }
+        body::after {
+            background:
+                repeating-linear-gradient(90deg, transparent 0 16px, rgba(255,255,255,0.035) 17px 18px),
+                linear-gradient(to bottom, transparent 0, rgba(255,255,255,0.09) 48%, transparent 52%);
+            opacity: 0.34;
+        }
+
+        .auth-stage {
+            position: fixed;
+            left: clamp(24px, 10vw, 150px);
+            top: 50%;
+            width: min(520px, 52vw);
+            transform: translateY(-50%);
+            z-index: 2;
+            pointer-events: none;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.52em;
+            color: rgba(255,255,255,0.86);
+            text-shadow: 0 0 24px rgba(34,211,238,0.36), 0 0 46px rgba(236,72,153,0.26);
+        }
+        .stage-kicker,
+        .stage-subtitle {
+            font-size: clamp(0.58rem, 1vw, 0.8rem);
+            font-weight: 800;
+            letter-spacing: 0.72em;
+            color: rgba(236,245,255,0.78);
+        }
+        .stage-title {
+            margin: 16px 0 14px;
+            font-size: clamp(2.6rem, 7vw, 5.7rem);
+            line-height: 0.9;
+            font-weight: 900;
+            letter-spacing: 0.18em;
+            color: #fff;
+        }
+        .stage-title span {
+            background: linear-gradient(110deg, #fff, #67e8f9 45%, #ec4899 80%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stage-rule {
+            width: min(360px, 84%);
+            height: 1px;
+            margin: 0 auto 14px;
+            background:
+                linear-gradient(90deg, transparent, #67e8f9 20%, #fff 50%, #ec4899 80%, transparent);
+            box-shadow: 0 0 18px rgba(34,211,238,0.58);
+        }
+
+        .auth-card {
+            background:
+                linear-gradient(135deg, rgba(5, 10, 24, 0.82), rgba(24, 9, 42, 0.62)) padding-box,
+                linear-gradient(135deg, rgba(255,255,255,0.22), rgba(34,211,238,0.42), rgba(236,72,153,0.34)) border-box;
+            backdrop-filter: blur(34px) saturate(180%); -webkit-backdrop-filter: blur(34px) saturate(180%);
+            border: 1px solid transparent;
+            border-radius: 18px; padding: 2.35rem;
+            width: 100%; max-width: 440px;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.72), 0 0 44px rgba(34, 211, 238, 0.16), inset 0 1px 0 rgba(255,255,255,0.16);
+            position: relative; z-index: 10;
+            margin-left: auto;
+            margin-right: clamp(18px, 7vw, 94px);
+            transform-style: preserve-3d;
+            transform: perspective(1100px) rotateX(var(--auth-tilt-x, 0deg)) rotateY(var(--auth-tilt-y, 0deg));
+            transition: transform 180ms ease, border-color 180ms ease;
+        }
+        @keyframes authFloat {
+            0% { transform: translate(0, 0); }
+            50% { transform: translate(-8px, -12px); }
+            100% { transform: translate(4px, -20px); }
+        }
+
+        .auth-header { text-align: center; margin-bottom: 2.5rem; }
+        .auth-logo { height: 44px; margin: 0 auto; display: block; }
+        .auth-brand-word {
+            margin-top: 0.75rem;
+            font-size: 0.72rem;
+            font-weight: 900;
+            letter-spacing: 0.42em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.78);
+            text-shadow: 0 0 18px rgba(34,211,238,0.45);
+        }
+        .auth-header h2 {
+            font-size: 1.6rem; font-weight: 900; margin-top: 0.7rem;
+            color: #fff;
+        }
+        .auth-header p { color: var(--text-muted); font-size: 0.9rem; margin-top: 6px; }
+
+        /* ── Tabs ─────────────────────────────────────── */
+        .auth-tabs {
+            background: rgba(255,255,255,0.06); padding: 4px;
+            border-radius: 10px; display: flex; margin-bottom: 2rem;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .auth-tab {
+            flex: 1; text-align: center; padding: 10px;
+            font-weight: 700; cursor: pointer; border-radius: 10px;
+            transition: all 0.3s; color: var(--text-muted);
+            font-size: 0.9rem; border: none; background: none;
+            font-family: var(--font);
+        }
+        .auth-tab.active {
+            background: linear-gradient(135deg, rgba(34,211,238,0.22), rgba(236,72,153,0.12)); color: #fff;
+            box-shadow: 0 0 18px rgba(34,211,238,0.18);
+        }
+
+        /* ── Form ─────────────────────────────────────── */
+        .form-label {
+            display: block; font-weight: 700; margin-bottom: 6px;
+            font-size: 0.82rem; color: var(--text-muted);
+        }
+        .input-wrapper { margin-bottom: 1.25rem; }
+        .form-input {
+            width: 100%; padding: 14px 18px;
+            background: rgba(3,7,18,0.58);
+            border: 1px solid rgba(125,211,252,0.16);
+            border-radius: 10px; font-family: var(--font);
+            font-size: 0.95rem; color: #fff;
+            transition: all 0.3s; box-sizing: border-box;
+        }
+        .form-input:focus {
+            outline: none; border-color: var(--primary);
+            background: rgba(255,255,255,0.05);
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.2);
+        }
+        .form-input::placeholder { color: #475569; }
+
+        .btn-auth {
+            width: 100%; padding: 14px; border: none; border-radius: 10px;
+            font-weight: 800; font-size: 1rem; cursor: pointer;
+            font-family: var(--font); transition: all 0.3s;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white; box-shadow: 0 4px 20px rgba(13,148,136,0.3);
+        }
+        .btn-auth:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(34, 211, 238, 0.4);
+        }
+
+        /* ── Social Buttons ───────────────────────────── */
+        .btn-google {
+            background: rgba(255,255,255,0.08); color: #fff;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2); margin-top: 1rem;
+        }
+        .btn-google img { width: 20px; height: 20px; }
+        .btn-google:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(34, 211, 238, 0.2);
+        }
+
+        .toggle-btn {
+            background: none; border: none; color: var(--primary-light);
+            font-weight: 700; cursor: pointer; margin-top: 1.5rem;
+            width: 100%; text-align: center; font-size: 0.85rem;
+            opacity: 0.7; transition: opacity 0.3s; font-family: var(--font);
+        }
+        .toggle-btn:hover { opacity: 1; }
+
+        .auth-msg {
+            margin-top: 1.25rem; text-align: center;
+            min-height: 20px; font-size: 0.85rem;
+        }
+
+        /* ── Divider ──────────────────────────────────── */
+        .divider {
+            display: flex; align-items: center; gap: 16px;
+            margin: 1.5rem 0; color: var(--text-muted); font-size: 0.75rem;
+            font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .divider::before, .divider::after {
+            content: ''; flex: 1; height: 1px; background: var(--border);
+        }
+
+        .loader {
+            width: 18px; height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white; border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .hidden { display: none !important; }
+
+        @media (max-width: 900px) {
+            body { justify-content: center; align-items: center; padding: 18px; }
+            .auth-stage {
+                left: 50%;
+                top: 15vh;
+                width: min(92vw, 520px);
+                transform: translateX(-50%);
+                opacity: 0.54;
+            }
+            .stage-title { font-size: clamp(2rem, 13vw, 4rem); }
+            .auth-card {
+                margin: 8vh auto 0;
+                max-width: 420px;
+                padding: 2rem;
+            }
+            .stage-kicker,
+            .stage-subtitle { letter-spacing: 0.4em; }
+        }
+
+        @media (max-width: 520px) {
+            body { overflow-y: auto; min-height: 100svh; padding: 10px; }
+            .auth-stage { display: none; }
+            .auth-card { padding: 0.95rem; margin-top: 2vh; border-radius: 16px; }
+            .auth-header { margin-bottom: 0.85rem; }
+            .auth-logo { height: 32px; }
+            .auth-brand-word { margin-top: 0.5rem; font-size: 0.58rem; letter-spacing: 0.32em; }
+            .auth-header h2 { font-size: 1.18rem; margin-top: 0.6rem; }
+            .auth-header p { font-size: 0.78rem; }
+            .auth-tab { padding: 8px; }
+            .auth-tabs { margin-bottom: 0.75rem; }
+            .form-label { font-size: 0.76rem; }
+            .input-wrapper { margin-bottom: 0.6rem; }
+            .form-input,
+            .btn-auth { padding: 10px 12px; }
+            .toggle-btn { margin-top: 0.65rem; }
+            .divider { margin: 0.55rem 0; }
+            .btn-google { margin-top: 0.65rem; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="auth-canvas"></canvas>
+
+    <div class="auth-stage" aria-hidden="true">
+        <div class="stage-kicker">AI Career Technology</div>
+        <div class="stage-title"><span>Nahsan</span></div>
+        <div class="stage-rule"></div>
+        <div class="stage-subtitle">Resume Builder</div>
+    </div>
+
+    <div class="auth-card">
+        <div class="auth-header">
+            <img src="assets/logo.svg" alt="Nahsan" class="auth-logo">
+            <div class="auth-brand-word">Nahsan</div>
+            <h2 id="auth-title">Welcome Back</h2>
+            <p>Please enter your details to continue</p>
+        </div>
+
+        <div class="auth-tabs" id="auth-tabs-visual">
+            <div class="auth-tab active" data-type="login">Log In</div>
+            <div class="auth-tab" data-type="signup">Sign Up</div>
+        </div>
+
+        <form id="auth-form">
+            <div class="form-group hidden" id="name-group">
+                <label class="form-label" for="full-name">User Name</label>
+                <div class="input-wrapper">
+                    <input type="text" id="full-name" class="form-input" placeholder="Your full name" autocomplete="name">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="email">Email Address</label>
+                <div class="input-wrapper">
+                    <input type="email" id="email" class="form-input" placeholder="name@company.com" required autocomplete="email">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <div class="input-wrapper">
+                    <input type="password" id="password" class="form-input" placeholder="••••••••" required minlength="6" autocomplete="current-password">
+                </div>
+            </div>
+            <button type="submit" id="auth-submit-btn" class="btn-auth">
+                <span id="btn-text">Log In</span>
+                <div id="btn-loader" class="loader hidden"></div>
+            </button>
+        </form>
+
+        <button type="button" id="toggle-auth" class="toggle-btn">
+            Don't have an account? Sign Up
+        </button>
+
+        <div class="divider">Or continue with</div>
+
+        <button type="button" id="google-auth-btn" class="btn-auth btn-google">
+            <img src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" alt="Google">
+            <span>Continue with Google</span>
+        </button>
+
+        <div id="auth-msg" class="auth-msg"></div>
+    </div>
+
+    <script src="js/supabase.js?v=auth-gate-profile"></script>
+    <script src="js/auth.js?v=auth-gate-profile"></script>
+</body>
+</html>

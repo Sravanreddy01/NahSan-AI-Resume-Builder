@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Get help and support for Nahsan. Our team is here to help you build your career.">
+    <title>Nahsan | Help & Support</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js?v=auth-gate-profile"></script>
+    <style>
+        :root {
+            --primary: #0d9488;
+            --primary-dark: #0f766e;
+            --primary-light: #2dd4bf;
+            --accent: #f43f5e;
+            --bg: #020617;
+            --bg-card: rgba(255,255,255,0.04);
+            --border: rgba(255,255,255,0.08);
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font: 'Inter', -apple-system, sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        a { color: inherit; text-decoration: none; transition: color 0.2s; }
+        a:hover { color: var(--primary-light); }
+
+        .bg-mesh {
+            position: fixed; inset: 0; z-index: -1;
+            background: 
+                radial-gradient(ellipse 70% 50% at 50% 0%, rgba(13,148,136,0.08), transparent),
+                radial-gradient(ellipse 50% 40% at 80% 80%, rgba(244,63,94,0.04), transparent);
+        }
+
+        /* ── Nav ─────────────────────────────────────── */
+        .page-nav {
+            background: rgba(2,6,23,0.7);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem; height: 72px;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 1000;
+        }
+        .nav-logo img { height: 28px; }
+
+        /* ── Header ──────────────────────────────────── */
+        .support-header {
+            text-align: center;
+            padding: 6rem 2rem 4rem;
+        }
+        .header-badge {
+            display: inline-flex; align-items: center; border: 1px solid rgba(13,148,136,0.3);
+            background: rgba(13,148,136,0.1); color: var(--primary-light);
+            padding: 6px 16px; border-radius: 100px; font-size: 0.75rem;
+            font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+            margin-bottom: 1.5rem;
+        }
+        .support-header h1 { font-size: 3rem; font-weight: 900; margin-bottom: 1rem; }
+        .support-header p { color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+
+        .container { max-width: 1000px; margin: 0 auto; padding: 0 2rem 6rem; }
+
+        /* ── Categories ──────────────────────────────── */
+        .support-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+            margin-bottom: 4rem;
+        }
+        .support-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            padding: 2rem; border-radius: 20px; transition: all 0.3s;
+            cursor: pointer;
+        }
+        .support-card:hover { border-color: rgba(13,148,136,0.3); transform: translateY(-4px); }
+        .card-icon { font-size: 2rem; margin-bottom: 1.25rem; display: block; }
+        .support-card h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 0.75rem; }
+        .support-card p { color: var(--text-muted); font-size: 0.9rem; }
+
+        /* ── FAQ Section ─────────────────────────────── */
+        .section-title { font-size: 1.75rem; font-weight: 800; margin-bottom: 2rem; text-align: center; }
+        .faq-item {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 16px; margin-bottom: 1rem; overflow: hidden;
+        }
+        .faq-trigger {
+            width: 100%; padding: 1.25rem 1.5rem; background: none; border: none;
+            display: flex; justify-content: space-between; align-items: center;
+            color: var(--text); font-weight: 700; font-size: 1rem; cursor: pointer;
+            text-align: left;
+        }
+        .faq-content { padding: 0 1.5rem; max-height: 0; overflow: hidden; transition: all 0.3s ease; color: var(--text-muted); font-size: 0.95rem; }
+        .faq-item.active .faq-content { padding: 0.5rem 1.5rem 1.5rem; max-height: 200px; }
+        .faq-item.active .faq-trigger { color: var(--primary-light); }
+
+        /* ── Contact Form ────────────────────────────── */
+        .contact-section {
+            background: var(--bg-card); border: 1px solid var(--border);
+            padding: 3rem; border-radius: 24px; margin-top: 4rem;
+        }
+        .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+        .contact-info h2 { font-size: 1.75rem; font-weight: 800; margin-bottom: 1rem; }
+        .contact-info p { color: var(--text-muted); margin-bottom: 2rem; }
+        .contact-method { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+        .method-icon { width: 40px; height: 40px; background: rgba(13,148,136,0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--primary-light); }
+
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 6px; }
+        .form-input {
+            width: 100%; padding: 12px 16px; background: rgba(0,0,0,0.2);
+            border: 1px solid var(--border); border-radius: 12px; color: var(--text);
+            font-family: var(--font); outline: none; transition: all 0.2s;
+        }
+        .form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(13,148,136,0.1); }
+        .btn-submit {
+            width: 100%; padding: 14px; background: var(--primary);
+            color: white; border: none; border-radius: 12px; font-weight: 800;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .btn-submit:hover { background: var(--primary-dark); transform: translateY(-2px); }
+
+        /* ── Footer ──────────────────────────────────── */
+        .footer { border-top: 1px solid var(--border); padding: 4rem 2rem; text-align: center; margin-top: 4rem; }
+        .footer-logo img { height: 26px; margin-bottom: 1.5rem; }
+        .footer-links { display: flex; justify-content: center; gap: 2rem; margin-bottom: 2rem; color: var(--text-muted); font-size: 0.9rem; }
+        .footer-bottom { color: var(--text-muted); font-size: 0.8rem; opacity: 0.6; }
+
+        @media (max-width: 768px) {
+            .support-grid { grid-template-columns: 1fr; }
+            .contact-grid { grid-template-columns: 1fr; }
+            .support-header h1 { font-size: 2.25rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-mesh"></div>
+
+    <nav class="page-nav">
+        <a href="index.html" class="nav-logo"><img src="assets/logo.svg" alt="Nahsan"></a>
+        <div class="nav-links">
+            <a href="dashboard.html" class="btn-sm" style="font-weight:700; color:var(--text-muted)">Go to Dashboard</a>
+        </div>
+    </nav>
+
+    <header class="support-header">
+        <span class="header-badge">Support Center</span>
+        <h1>How can we help?</h1>
+        <p>Expert assistance for your career journey. Find answers to common questions or reach out to our team directly.</p>
+    </header>
+
+    <main class="container">
+        <section class="support-grid">
+            <div class="support-card">
+                <span class="card-icon">🚀</span>
+                <h3>Getting Started</h3>
+                <p>Learn how to build your first professional resume in minutes.</p>
+            </div>
+            <div class="support-card">
+                <span class="card-icon">🎯</span>
+                <h3>ATS Analysis</h3>
+                <p>Understanding your score and how to optimize for recruiters.</p>
+            </div>
+            <div class="support-card">
+                <span class="card-icon">🔐</span>
+                <h3>Account & Security</h3>
+                <p>Manage your profile, password, and personal information data.</p>
+            </div>
+        </section>
+
+        <h2 class="section-title">Frequently Asked Questions</h2>
+        <div class="faq-list">
+            <div class="faq-item">
+                <button class="faq-trigger" onclick="toggleFaq(this)">
+                    Is Nahsan really free?
+                    <span>▼</span>
+                </button>
+                <div class="faq-content">
+                    <p>Yes! We offer a core set of professional tools for free, including basic resume building and templates. Some advanced features may require a premium subscription in the future.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-trigger" onclick="toggleFaq(this)">
+                    How does the ATS Check work?
+                    <span>▼</span>
+                </button>
+                <div class="faq-content">
+                    <p>Our platform uses advanced algorithms to compare your resume against common Applicant Tracking Systems used by 99% of Fortune 500 companies. It identifies key missing skills and formatting issues.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-trigger" onclick="toggleFaq(this)">
+                    Can I download my resume as a PDF?
+                    <span>▼</span>
+                </button>
+                <div class="faq-content">
+                    <p>Absolutely. Every resume you build on Nahsan can be downloaded as a high-quality, ATS-friendly PDF document ready for submission.</p>
+                </div>
+            </div>
+        </div>
+
+        <section class="contact-section">
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <h2>Still have questions?</h2>
+                    <p>Can't find what you're looking for? Our support team typically responds within 24 hours to help you succeed.</p>
+                    
+                    <div class="contact-method">
+                        <div class="method-icon">✉</div>
+                        <div>
+                            <div style="font-weight:700">Email Us</div>
+                            <div style="font-size:0.9rem;color:var(--text-muted)">support@nahsan.com</div>
+                        </div>
+                    </div>
+                </div>
+                <form class="contact-form" id="contact-form">
+                    <div class="form-group">
+                        <label>Your Name</label>
+                        <input type="text" class="form-input" placeholder="Enter your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" class="form-input" placeholder="name@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Message</label>
+                        <textarea class="form-input" rows="4" placeholder="How can we help you?" required></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit">Send Message</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-logo"><img src="assets/logo.svg" alt="Nahsan"></div>
+        <div class="footer-links">
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+        </div>
+        <div class="footer-bottom">© 2024 Nahsan. All rights reserved.</div>
+    </footer>
+
+    <script>
+        function toggleFaq(btn) {
+            const item = btn.parentElement;
+            item.classList.toggle('active');
+        }
+
+        document.getElementById('contact-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Support message sent! We will get back to you soon.');
+            e.target.reset();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nahsan SVS AI | Advanced Admin</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js?v=auth-gate-profile"></script>
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #f5f7f8;
+            color: #1a1a1a;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+
+        .admin-header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .admin-stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid #eee;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+        }
+
+        .stat-val {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #11746d;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .panel-card {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem;
+            border: 1px solid #eee;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+            min-height: 500px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .panel-header h3 {
+            font-size: 1.1rem;
+            font-weight: 800;
+        }
+
+        .list-container {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .admin-item {
+            padding: 1rem;
+            border-bottom: 1px solid #f5f7f8;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+
+        .admin-item:last-child { border-bottom: none; }
+
+        .badge-role {
+            background: #e6f2f1;
+            color: #11746d;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 800;
+            font-size: 0.7rem;
+        }
+
+        .btn-refresh {
+            background: #f8fafb;
+            border: 1px solid #eee;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-refresh:hover { background: #eee; }
+
+        .loader {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #11746d;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        @media (max-width: 992px) {
+            .admin-stats { grid-template-columns: 1fr; }
+            .admin-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="builder-nav" style="background: white; border-bottom: 1px solid #eee; padding: 0.75rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100;">
+        <a href="dashboard.html" style="font-weight: 700; color: #666; font-size: 0.9rem;">← Dashboard</a>
+        <a href="index.html"><img src="assets/logo.svg" alt="Nahsan SVS AI" style="height: 28px;"></a>
+        <div></div>
+    </nav>
+
+    <main class="container">
+        <header class="admin-header">
+            <div>
+                <h1>Command Center</h1>
+                <p style="color: #666;">Platform overview and user management.</p>
+            </div>
+            <span class="badge badge-warning" style="background: #fff4e5; color: #ff9800; padding: 0.5rem 1rem; border-radius: 8px; font-weight: 800; font-size: 0.8rem;">ADMIN PRIVILEGES</span>
+        </header>
+
+        <section class="admin-stats">
+            <div class="admin-stat-card">
+                <div class="stat-val" id="admin-stat-users">—</div>
+                <div class="stat-label">Verified Users</div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="stat-val" id="admin-stat-resumes">—</div>
+                <div class="stat-label">Resumes Built</div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="stat-val" id="admin-stat-today">—</div>
+                <div class="stat-label">Active Today</div>
+            </div>
+        </section>
+
+        <section class="admin-grid">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <h3>👥 User Directory</h3>
+                    <button class="btn-refresh" onclick="loadAllUsers()">↻ Refresh</button>
+                </div>
+                <div id="users-list" class="list-container">
+                    <div class="loader"></div>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-header">
+                    <h3>📄 Global Resume Hub</h3>
+                    <button class="btn-refresh" onclick="loadAllResumes()">↻ Refresh</button>
+                </div>
+                <div id="all-resumes" class="list-container" style="max-height: 600px; overflow-y: auto;">
+                    <div class="loader"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+
+    <script src="js/admin.js"></script>
+</body>
+</html>

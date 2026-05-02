@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Choose from premium resume templates optimized for different industries.">
+    <title>Nahsan | Resume Templates</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js?v=auth-gate-profile"></script>
+    <style>
+        :root {
+            --primary: #22d3ee;
+            --primary-dark: #0891b2;
+            --primary-light: #67e8f9;
+            --accent: #ec4899;
+            --gold: #f59e0b;
+            --bg: #030712;
+            --bg-card: rgba(8,15,31,0.72);
+            --border: rgba(125,211,252,0.16);
+            --text: #f8fbff;
+            --text-muted: #9fb0c7;
+            --font: 'Outfit', sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
+        a { color: inherit; text-decoration: none; }
+
+        .bg-mesh {
+            position: fixed; inset: 0; z-index: -1;
+            background:
+                linear-gradient(135deg, #030712 0%, #071426 44%, #160b2c 100%),
+                radial-gradient(ellipse 70% 50% at 50% 0%, rgba(34,211,238,0.16), transparent),
+                radial-gradient(ellipse 50% 40% at 80% 80%, rgba(236,72,153,0.12), transparent);
+        }
+
+        /* Nav */
+        .page-nav {
+            background: rgba(2,6,23,0.7); backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem; height: 64px;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .nav-brand-template {
+            display: flex; align-items: center; gap: 10px;
+            color: var(--text); font-weight: 900; letter-spacing: 0.08em;
+            text-transform: uppercase; font-size: 0.82rem;
+        }
+        .nav-brand-template img { height: 30px; }
+        .nav-back { color: var(--text-muted); font-weight: 600; font-size: 0.85rem; transition: color 0.2s; }
+        .nav-back:hover { color: white; }
+
+        .nav-actions { display: flex; align-items: center; gap: 10px; }
+        .nav-pill {
+            padding: 9px 13px; border-radius: 8px; border: 1px solid var(--border);
+            background: rgba(255,255,255,0.05); color: var(--text); font-weight: 800; font-size: 0.82rem;
+            cursor: pointer; font-family: var(--font);
+        }
+        .nav-pill:hover { border-color: rgba(103,232,249,0.42); background: rgba(34,211,238,0.1); }
+        .nav-pill.primary {
+            border-color: transparent;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            box-shadow: 0 10px 26px rgba(34,211,238,0.14);
+        }
+
+        .container { max-width: 1320px; margin: 0 auto; padding: 2.2rem 2rem 5rem; }
+
+        /* Header */
+        .page-header { text-align: center; margin-bottom: 1.4rem; }
+        .header-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(13,148,136,0.1); border: 1px solid rgba(13,148,136,0.2);
+            padding: 6px 16px; border-radius: 100px;
+            font-size: 0.75rem; font-weight: 800; color: var(--primary-light);
+            text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1.5rem;
+        }
+        .page-header h1 {
+            font-size: clamp(2.25rem, 6vw, 4.45rem); font-weight: 900; margin-bottom: 0.8rem; line-height: 0.92;
+            background: linear-gradient(110deg, #fff, var(--primary-light) 45%, var(--accent) 85%);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .page-header p { color: var(--text-muted); font-size: 1.08rem; max-width: 720px; margin: 0 auto; line-height: 1.6; }
+
+        .ai-template-panel {
+            display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(260px, 0.9fr);
+            gap: 1rem; align-items: stretch; margin: 0 auto 1.45rem;
+            border: 1px solid transparent; border-radius: 8px; overflow: hidden;
+            background:
+                linear-gradient(135deg, rgba(8,15,31,0.86), rgba(20,25,54,0.7)) padding-box,
+                linear-gradient(135deg, rgba(255,255,255,0.18), rgba(34,211,238,0.34), rgba(236,72,153,0.24)) border-box;
+            box-shadow: 0 26px 70px rgba(0,0,0,0.34);
+            padding: 1rem;
+            position: relative;
+        }
+        .ai-template-panel::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(90deg, rgba(103,232,249,0.08) 1px, transparent 1px),
+                linear-gradient(rgba(236,72,153,0.06) 1px, transparent 1px);
+            background-size: 34px 34px;
+            opacity: 0.36;
+            pointer-events: none;
+        }
+        .ai-template-panel > * { position: relative; z-index: 1; }
+        .ai-copy { padding: 1rem; }
+        .ai-copy h2 { font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1; margin-bottom: 0.65rem; }
+        .ai-copy p { color: var(--text-muted); line-height: 1.6; }
+        .ai-controls {
+            display: grid; gap: 0.75rem; padding: 1rem;
+            background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px;
+        }
+        .ai-controls input {
+            width: 100%; border-radius: 8px; border: 1px solid var(--border);
+            background: rgba(3,7,18,0.66); color: var(--text);
+            padding: 13px 14px; font: inherit; outline: none;
+        }
+        .ai-controls input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(34,211,238,0.12); }
+        .ai-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+        .ai-pill {
+            border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05);
+            color: var(--text-muted); border-radius: 8px; padding: 8px 10px; font: inherit; font-weight: 800; cursor: pointer;
+        }
+        .ai-pill.active { color: #06111f; background: var(--primary-light); border-color: transparent; }
+        .ai-match-note { color: var(--primary-light); font-size: 0.8rem; font-weight: 800; min-height: 1.2em; }
+
+        /* Filter Tabs */
+        .filter-bar {
+            display: flex; justify-content: center; gap: 8px; margin-bottom: 1.25rem; flex-wrap: wrap;
+        }
+        .filter-btn {
+            padding: 8px 20px; border-radius: 8px; font-weight: 800; font-size: 0.8rem;
+            border: 1px solid var(--border); background: none; color: var(--text-muted);
+            cursor: pointer; font-family: var(--font); transition: all 0.2s;
+        }
+        .filter-btn.active, .filter-btn:hover {
+            color: var(--primary-light); border-color: rgba(13,148,136,0.3);
+            background: rgba(13,148,136,0.08);
+        }
+
+        /* Grid */
+        .templates-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
+        }
+
+        .template-card {
+            background:
+                linear-gradient(135deg, rgba(8,15,31,0.82), rgba(14,24,48,0.62)) padding-box,
+                linear-gradient(135deg, rgba(255,255,255,0.14), rgba(34,211,238,0.2), rgba(236,72,153,0.16)) border-box;
+            border: 1px solid transparent;
+            border-radius: 8px; padding: 1rem; transition: border-color 0.24s, box-shadow 0.24s, transform 0.24s;
+            cursor: pointer; display: flex; flex-direction: column; position: relative; overflow: hidden;
+        }
+        .template-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 22px 58px rgba(0,0,0,0.38), 0 0 30px rgba(34,211,238,0.08);
+        }
+        .template-card.ai-recommended { box-shadow: 0 0 0 1px rgba(34,211,238,0.34), 0 26px 70px rgba(34,211,238,0.08); }
+        .template-card.ai-recommended::before {
+            content: "AI MATCH";
+            position: absolute; left: 12px; top: 12px; z-index: 2;
+            font-size: 0.58rem; font-weight: 900; letter-spacing: 0.08em;
+            color: #06111f; background: var(--primary-light);
+            border-radius: 8px; padding: 5px 8px;
+            box-shadow: 0 10px 24px rgba(34,211,238,0.2);
+        }
+        .template-card.selected-template {
+            outline: 2px solid rgba(103,232,249,0.48);
+            outline-offset: 3px;
+        }
+
+        /* Mockup */
+        .mockup {
+            height: clamp(260px, 25vw, 320px); background: rgba(255,255,255,0.02);
+            border-radius: 8px; margin-bottom: 1rem; padding: 1rem;
+            display: flex; flex-direction: column; gap: 6px;
+            position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.04);
+        }
+        .m-line { height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; }
+        .m-title { height: 10px; width: 40%; background: rgba(255,255,255,0.1); border-radius: 4px; margin-bottom: 6px; }
+        .m-section { height: 8px; width: 30%; background: rgba(255,255,255,0.08); border-radius: 3px; margin-top: 10px; }
+        .m-skills { display: flex; gap: 4px; margin-top: 8px; }
+        .m-skill { height: 8px; border-radius: 3px; }
+
+        .template-badge {
+            position: absolute; top: 10px; right: 10px;
+            font-size: 0.6rem; font-weight: 800; padding: 4px 10px;
+            border-radius: 8px; background: rgba(13,148,136,0.2);
+            color: var(--primary-light);
+        }
+        .template-badge.pro { background: rgba(251,191,36,0.2); color: #fbbf24; }
+        .template-badge.new { background: rgba(244,63,94,0.2); color: var(--accent); }
+        .template-score {
+            position: absolute; left: 10px; bottom: 10px;
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 0.58rem; font-weight: 900; letter-spacing: 0.08em;
+            border-radius: 8px; padding: 5px 8px;
+            color: var(--primary-light);
+            background: rgba(3,7,18,0.64);
+            border: 1px solid rgba(125,211,252,0.18);
+        }
+
+        .template-info h3 { font-size: 1.06rem; font-weight: 900; margin-bottom: 0.5rem; }
+        .template-info p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 1.25rem; }
+        .template-tags { display: flex; gap: 6px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+        .tag {
+            font-size: 0.65rem; font-weight: 700; padding: 3px 8px;
+            border-radius: 8px; background: rgba(255,255,255,0.04);
+            color: var(--text-muted); border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .btn-use {
+            width: 100%; padding: 12px; border-radius: 8px;
+            border: 1px solid var(--primary); background: transparent;
+            color: var(--primary-light); font-weight: 800; font-size: 0.85rem;
+            cursor: pointer; transition: all 0.3s; font-family: var(--font); margin-top: auto;
+        }
+        .template-card:hover .btn-use {
+            background: var(--primary); color: white;
+            box-shadow: 0 4px 15px rgba(13,148,136,0.3);
+        }
+
+        /* ── Reveal Animation ────────────────────────── */
+        .reveal { opacity: 0; transform: translateY(20px); transition: all 0.6s ease; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 992px) {
+            .templates-grid { grid-template-columns: 1fr 1fr; }
+            .ai-template-panel { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 576px) {
+            .templates-grid { grid-template-columns: 1fr; }
+            .page-nav { padding: 0 0.85rem; }
+            .nav-brand-template span { display: none; }
+            .nav-actions { gap: 6px; }
+            .nav-pill { padding: 8px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-mesh"></div>
+
+    <nav class="page-nav">
+        <a href="index.html" class="nav-brand-template">
+            <img src="assets/logo.svg" alt="Nahsan">
+            <span>Nahsan Templates</span>
+        </a>
+        <div class="nav-actions">
+            <a href="profile.html" class="nav-pill">Profile</a>
+            <button type="button" class="nav-pill primary" id="template-signout">Sign Out</button>
+        </div>
+    </nav>
+
+    <main class="container">
+        <header class="page-header reveal">
+            <span class="header-badge">AI Template Matcher</span>
+            <h1>Templates That Feel Premium</h1>
+            <p>Choose from 100 dark-glass previews mapped to real resume layouts, print-safe PDF output, and industry-specific career paths.</p>
+        </header>
+
+        <section class="ai-template-panel reveal" aria-label="AI template matcher">
+            <div class="ai-copy">
+                <span class="header-badge">Nahsan AI</span>
+                <h2>Tell Nahsan where you are applying.</h2>
+                <p>The matcher surfaces the strongest templates for your role, then sends your choice straight into the resume builder.</p>
+            </div>
+            <div class="ai-controls">
+                <input id="template-role-input" type="text" placeholder="Try: frontend engineer, UX designer, finance analyst" autocomplete="off">
+                <div class="ai-pills" aria-label="Template focus">
+                    <button type="button" class="ai-pill active" data-ai-category="all">Smart All</button>
+                    <button type="button" class="ai-pill" data-ai-category="tech">Tech</button>
+                    <button type="button" class="ai-pill" data-ai-category="creative">Creative</button>
+                    <button type="button" class="ai-pill" data-ai-category="corporate">Corporate</button>
+                    <button type="button" class="ai-pill" data-ai-category="entry">Entry</button>
+                </div>
+                <div id="ai-match-note" class="ai-match-note">AI is ready to recommend a template.</div>
+            </div>
+        </section>
+
+        <div class="filter-bar reveal">
+            <button class="filter-btn active" onclick="filterTemplates('all')">All Templates</button>
+            <button class="filter-btn" onclick="filterTemplates('tech')">Tech / Engineering</button>
+            <button class="filter-btn" onclick="filterTemplates('creative')">Creative / Design</button>
+            <button class="filter-btn" onclick="filterTemplates('corporate')">Corporate / Finance</button>
+            <button class="filter-btn" onclick="filterTemplates('entry')">Entry Level</button>
+        </div>
+
+        <section class="templates-grid reveal visible" id="templates-grid">
+            <!-- Modern Minimalist -->
+            <div class="template-card" data-category="creative tech" onclick="selectTemplate('Modern Minimalist')">
+                <div class="mockup" style="border-top:5px solid var(--primary)">
+                    <span class="template-badge">POPULAR</span>
+                    <div class="m-title"></div>
+                    <div class="m-line" style="width:75%"></div>
+                    <div class="m-line" style="width:90%"></div>
+                    <div class="m-line" style="width:60%"></div>
+                    <div class="m-section"></div>
+                    <div class="m-line" style="width:85%"></div>
+                    <div class="m-line" style="width:95%"></div>
+                </div>
+                <div class="template-info">
+                    <h3>Modern Minimalist</h3>
+                    <p>Clean, high-white-space design with teal accents. Perfect for creative, marketing, and startup roles.</p>
+                    <div class="template-tags">
+                        <span class="tag">Creative</span>
+                        <span class="tag">Startups</span>
+                        <span class="tag">Marketing</span>
+                    </div>
+                </div>
+                <button class="btn-use">Use This Template →</button>
+            </div>
+
+            <!-- ATS Optimized -->
+            <div class="template-card" data-category="corporate entry" onclick="selectTemplate('ATS Optimized')">
+                <div class="mockup" style="border-left:5px solid #64748b">
+                    <span class="template-badge pro">SAFE</span>
+                    <div class="m-title" style="width:55%;margin:0 auto"></div>
+                    <div class="m-line"></div>
+                    <div class="m-line"></div>
+                    <div class="m-line" style="width:70%"></div>
+                    <div class="m-section"></div>
+                    <div class="m-line" style="width:80%"></div>
+                    <div class="m-line"></div>
+                </div>
+                <div class="template-info">
+                    <h3>ATS Optimized</h3>
+                    <p>A rigorous, machine-friendly layout designed to bypass complex ATS filtering systems every time.</p>
+                    <div class="template-tags">
+                        <span class="tag">ATS-Proof</span>
+                        <span class="tag">Corporate</span>
+                        <span class="tag">Universal</span>
+                    </div>
+                </div>
+                <button class="btn-use">Use This Template →</button>
+            </div>
+
+            <!-- Google / FAANG Style -->
+            <div class="template-card" data-category="tech corporate" onclick="selectTemplate('Google Style')">
+                <div class="mockup" style="border-top:5px solid #4285F4">
+                    <span class="template-badge new">FAANG</span>
+                    <div class="m-title" style="background:rgba(66,133,244,0.2)"></div>
+                    <div class="m-line"></div>
+                    <div class="m-line"></div>
+                    <div class="m-line" style="width:60%"></div>
+                    <div class="m-section"></div>
+                    <div class="m-line" style="width:90%"></div>
+                </div>
+                <div class="template-info">
+                    <h3>The FAANG Standard</h3>
+                    <p>Structured, data-heavy layout preferred by top-tier tech companies like Google, Meta, and Amazon.</p>
+                    <div class="template-tags">
+                        <span class="tag">FAANG</span>
+                        <span class="tag">Data-Driven</span>
+                        <span class="tag">Impactful</span>
+                    </div>
+                </div>
+                <button class="btn-use">Use This Template →</button>
+            </div>
+
+            <!-- Creative Glass -->
+            <div class="template-card" data-category="creative" onclick="selectTemplate('Creative Glass')">
+                <div class="mockup" style="background:linear-gradient(135deg,rgba(99,102,241,0.15),rgba(124,58,237,0.15))">
+                    <span class="template-badge">CREATIVE</span>
+                    <div class="m-title" style="background:rgba(255,255,255,0.15)"></div>
+                    <div class="m-line" style="background:rgba(255,255,255,0.08)"></div>
+                    <div class="m-line" style="background:rgba(255,255,255,0.08)"></div>
+                    <div class="m-skills">
+                        <div class="m-skill" style="width:25%;background:rgba(99,102,241,0.2)"></div>
+                        <div class="m-skill" style="width:30%;background:rgba(124,58,237,0.2)"></div>
+                    </div>
+                    <div class="m-line" style="background:rgba(255,255,255,0.08)"></div>
+                </div>
+                <div class="template-info">
+                    <h3>Creative Glass</h3>
+                    <p>Gradient-rich, modern aesthetic with glassmorphism effects. Ideal for designers and creative directors.</p>
+                    <div class="template-tags">
+                        <span class="tag">Design</span>
+                        <span class="tag">Creative</span>
+                        <span class="tag">Modern</span>
+                    </div>
+                </div>
+                <button class="btn-use">Use This Template →</button>
+            </div>
+
+            <!-- Software Engineer -->
+            <div class="template-card" data-category="tech entry" onclick="selectTemplate('Software Engineer')">
+                <div class="mockup" style="border-top:5px solid var(--accent)">
+                    <span class="template-badge new">TECH</span>
+                    <div class="m-title"></div>
+                    <div class="m-skills">
+                        <div class="m-skill" style="width:30%;background:rgba(244,63,94,0.2)"></div>
+                        <div class="m-skill" style="width:40%;background:rgba(56,189,248,0.2)"></div>
+                        <div class="m-skill" style="width:20%;background:rgba(13,148,136,0.2)"></div>
+                    </div>
+                    <div class="m-line"></div>
+                    <div class="m-line"></div>
+                    <div class="m-section"></div>
+                    <div class="m-line" style="width:80%"></div>
+                </div>
+                <div class="template-info">
+                    <h3>Software Engineer</h3>
+                    <p>Focuses on technical stacks, GitHub projects, skills grid, and quantifiable engineering impact.</p>
+                    <div class="template-tags">
+                        <span class="tag">Engineering</span>
+                        <span class="tag">Tech Stack</span>
+                        <span class="tag">Projects</span>
+                    </div>
+                </div>
+                <button class="btn-use">Use This Template →</button>
+            </div>
+
+            <!-- Executive Leadership -->
+            <div class="template-card" data-category="corporate" onclick="selectTemplate('Executive Leadership')">
+                <div class="mockup" style="border-left:5px solid #fbbf24">
+                    <span class="template-badge pro">PREMIUM</span>
+                    <div class="m-title" style="width:50%"></div>
+                    <div style="height:1px;background:rgba(255,255,255,0.06);margin-bottom:8px"></div>
+                    <div class="m-line"></div>
+                    <div class="m-line" style="width:85%"></div>
+                    <div class="m-section"></div>
+                    <div class="m-line" style="width:90%"></div>
+                    <div class="m-line"></div>
+                </div>
+                <div class="template-info">
+                    <h3>Executive Leadership</h3>
+                    <p>Sophisticated, wide-margin layout for senior management, C-suite, and VP-level positions.</p>
+                    <div class="template-tags">
+                        <span class="tag">C-Suite</span>
+                        <span class="tag">Leadership</span>
+                        <span class="tag">Premium</span>
+                    </div>
+                </div>
+                <button class="btn-use">Use This Template →</button>
+            </div>
+
+            <!-- Design Portfolio -->
+            <div class="template-card" data-category="creative" onclick="selectTemplate('Design Portfolio')">
+                <div class="mockup" style="border-right:5px solid #ec4899">
+                    <span class="template-badge pro">CANVA STYLE</span>
+                    <div style="padding-left:14px">
+                        <div class="m-title" style="width:60%;height:14px;background:#ec4899"></div>
+                        <div class="m-line" style="width:40%"></div>
+                        <div style="margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                            <div><div class="m-line" style="background:#e2e8f0"></div><div class="m-line" style="background:#e2e8f0"></div></div>
+                            <div><div class="m-line" style="background:#e2e8f0"></div><div class="m-line" style="background:#e2e8f0"></div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="template-info">
+                    <h3>Design Portfolio</h3>
+                    <p>A high-impact, visual-first layout inspired by premium Canva designs. Perfect for artists and designers.</p>
+                    <div class="template-tags">
+                        <span class="tag">Visual</span>
+                        <span class="tag">Portfolio</span>
+                        <span class="tag">Bold</span>
+                    </div>
+                </div>
+                <button class="btn-use">Use This Template →</button>
+            </div>
+
+            <!-- Consultant Pro -->
+            <div class="template-card" data-category="corporate" onclick="selectTemplate('Consultant Pro')">
+                <div class="mockup" style="background:#f8fafc;border:1px solid #e2e8f0">
+                    <span class="template-badge" style="background:#1e293b;color:white">ELITE</span>
+                    <div class="m-title" style="background:#1e293b;width:45%;margin-top:10px"></div>
+                    <div class="m-line" style="background:#94a3b8"></div>
+                    <div style="display:flex;gap:10px;margin-top:15px">
+                        <div style="flex:1"><div class="m-section"></div><div class="m-line"></div></div>
+                        <div style="flex:1"><div class="m-section"></div><div class="m-line"></div></div>
+                    </div>
+                </div>
+                <div class="template-info">
+                    <h3>Consultant Pro</h3>
+                    <p>Sleek, monochromatic elegance with a focus on data visualization and strategic impact markers.</p>
+                    <div class="template-tags">
+                        <span class="tag">Strategy</span>
+                        <span class="tag">High-End</span>
+                        <span class="tag">Consulting</span>
+                    </div>
+                </div>
+                <button class="btn-use">Use This Template →</button>
+            </div>
+
+            <!-- Startup Hustler -->
+            <div class="template-card" data-category="tech creative" onclick="selectTemplate('Startup Hustler')">
+                <div class="mockup" style="background:rgba(20,184,166,0.05);border:1px dashed var(--primary)">
+                    <span class="template-badge">GROWTH</span>
+                    <div class="m-title" style="background:var(--primary);width:60%;margin-bottom:10px"></div>
+                    <div class="m-line" style="width:80%"></div>
+                    <div class="m-skills" style="flex-wrap:wrap">
+                        <div class="m-skill" style="width:20%;background:var(--primary)"></div>
+                        <div class="m-skill" style="width:20%;background:var(--accent)"></div>
+                        <div class="m-skill" style="width:20%;background:#3b82f6"></div>
+                    </div>
+                    <div class="m-section"></div>
+                    <div class="m-line"></div>
+                </div>
+                <div class="template-info">
+                    <h3>Startup Hustler</h3>
+                    <p>Vibrant, energetic layout that emphasizes rapid growth, versatility, and "hacker" mindset.</p>
+                    <div class="template-tags">
+                        <span class="tag">Startup</span>
+                        <span class="tag">Vibrant</span>
+                        <span class="tag">Modern</span>
+                    </div>
+                </div>
+                <button class="btn-use">Use This Template →</button>
+            </div>
+
+            <!-- Academic Researcher -->
+            <div class="template-card" data-category="entry" onclick="selectTemplate('Academic Researcher')">
+                <div class="mockup" style="border-top:1px solid #1a1a1a;border-bottom:1px solid #1a1a1a;padding:2rem">
+                    <span class="template-badge">SCHOLAR</span>
+                    <div class="m-title" style="width:70%;background:#1a1a1a;height:12px;margin:0 auto 10px"></div>
+                    <div class="m-line" style="width:90%"></div>
+                    <div class="m-line" style="width:85%"></div>
+                    <div class="m-section" style="width:30%;height:6px;background:#666"></div>
+                    <div class="m-line" style="width:95%"></div>
+                    <div class="m-line" style="width:92%"></div>
+                </div>
+                <div class="template-info">
+                    <h3>Academic Researcher</h3>
+                    <p>Formal, highly structured layout for academia, scientific research, and complex technical roles.</p>
+                    <div class="template-tags">
+                        <span class="tag">Academic</span>
+                        <span class="tag">Formal</span>
+                        <span class="tag">Detailed</span>
+                    </div>
+                </div>
+                <button class="btn-use">Use This Template →</button>
+            </div>
+
+            <!-- Luxury Dark -->
+            <div class="template-card" data-category="creative corporate" onclick="selectTemplate('Luxury Dark')">
+                <div class="mockup" style="background:#1a1a1a;border:1px solid #fbbf24">
+                    <span class="template-badge" style="background:#fbbf24;color:#1a1a1a">PREMIUM</span>
+                    <div class="m-title" style="background:#fbbf24;width:55%;height:14px;margin-bottom:15px"></div>
+                    <div class="m-line" style="background:rgba(251,191,36,0.3)"></div>
+                    <div class="m-line" style="background:rgba(251,191,36,0.3)"></div>
+                    <div class="m-section" style="background:#fbbf24;width:40%;height:4px"></div>
+                    <div class="m-line" style="background:rgba(251,191,36,0.2)"></div>
+                </div>
+                <div class="template-info">
+                    <h3>Luxury Dark</h3>
+                    <p>A high-end dark mode resume with gold accents. Perfect for making a bold, premium impression.</p>
+                    <div class="template-tags">
+                        <span class="tag">Dark Mode</span>
+                        <span class="tag">Luxury</span>
+                        <span class="tag">Bold</span>
+                    </div>
+                </div>
+                <button class="btn-use">Use This Template →</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/template-catalog.js?v=auth-gate-profile"></script>
+    <script src="js/templates.js?v=ai-template-dark"></script>
+    <script>
+        // ── Scroll Reveal ───────────────────────────────
+        document.querySelectorAll('.reveal').forEach(el => {
+            new IntersectionObserver(([e]) => {
+                if (e.isIntersecting) e.target.classList.add('visible');
+            }, { threshold: 0.1 }).observe(el);
+        });
+    </script>
+</body>
+</html>

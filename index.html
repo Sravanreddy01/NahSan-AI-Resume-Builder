@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Nahsan — Build professional, ATS-optimized resumes. Free resume builder with real-time generation.">
+    <title>Nahsan | Premium Resume Builder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://js.puter.com/v2/"></script>
+    <script src="js/supabase.js?v=auth-gate-profile"></script>
+    <style>
+        /* ═══════════════════════════════════════════════════
+           DESIGN SYSTEM — Nahsan SVS AI Landing
+        ═══════════════════════════════════════════════════ */
+        :root {
+            --primary: #22d3ee; /* Electric Cyan */
+            --primary-dark: #0891b2;
+            --primary-light: #67e8f9;
+            --accent: #8b5cf6; /* Royal Purple */
+            --bg-dark: #000000; /* Pure Void Black */
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --text-primary: #ffffff;
+            --text-muted: #94a3b8;
+            --border: rgba(34, 211, 238, 0.15);
+            --glow: 0 0 80px rgba(34, 211, 238, 0.2);
+            --radius: 24px;
+            --font: 'Outfit', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font);
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: inherit; text-decoration: none; }
+        img { max-width: 100%; display: block; }
+
+        /* ── Antigravity Void Background ─────────────── */
+        .bg-mesh {
+            position: fixed; inset: 0; z-index: -1;
+            background: #000000;
+        }
+        .bg-glow {
+            position: fixed; inset: 0; z-index: -1;
+            background: 
+                radial-gradient(circle at 0% 0%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(34, 211, 238, 0.15) 0%, transparent 50%);
+            filter: blur(80px);
+        }
+        .confetti-piece {
+            position: absolute; background: rgba(139, 92, 246, 0.05);
+            border-radius: 4px; animation: floatConfetti 20s infinite linear;
+        }
+        @keyframes floatConfetti {
+            0% { transform: translateY(0) rotate(0); }
+            100% { transform: translateY(-100vh) rotate(360deg); }
+        }
+
+        /* ── Glass Navbar ─────────────────────────────── */
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s;
+        }
+        .nav-inner {
+            max-width: 1280px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 2rem; height: 72px;
+        }
+        .nav-brand { display: flex; align-items: center; gap: 10px; }
+        .nav-brand img { height: 32px; }
+        .nav-brand span { font-weight: 800; font-size: 1.1rem; }
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a {
+            font-weight: 600; font-size: 0.9rem; color: var(--text-muted);
+            transition: color 0.2s; position: relative;
+        }
+        .nav-links a:hover { color: var(--primary-light); }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -4px; left: 0;
+            width: 0; height: 2px; background: var(--primary-light);
+            transition: width 0.3s;
+        }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-actions { display: flex; gap: 12px; align-items: center; }
+        
+        /* ── System Status Badge ──────────────────────── */
+        .system-status {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 0.7rem; font-weight: 700; color: var(--text-muted);
+            background: rgba(255,255,255,0.05); padding: 4px 10px;
+            border-radius: 100px; border: 1px solid var(--border);
+            margin-right: 10px;
+        }
+        .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; }
+        .status-dot.syncing { background: #eab308; animation: pulse 1.5s infinite; }
+
+        /* ── Buttons ──────────────────────────────────── */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            gap: 8px; padding: 12px 24px; border-radius: 12px;
+            font-weight: 700; font-size: 0.9rem; border: none;
+            cursor: pointer; transition: all 0.3s; font-family: var(--font);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white; box-shadow: 0 4px 20px rgba(13,148,136,0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(13,148,136,0.4);
+        }
+        .btn-ghost {
+            background: transparent; color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+        .btn-ghost:hover { color: white; border-color: rgba(255,255,255,0.2); }
+        .btn-large { padding: 16px 32px; font-size: 1rem; border-radius: 14px; }
+        .btn-white {
+            background: white; color: var(--bg-dark); font-weight: 800;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        .btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+        .btn-outline-light {
+            background: transparent; color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        .btn-outline-light:hover { background: rgba(255,255,255,0.1); border-color: white; }
+
+        /* ── Hero Section ─────────────────────────────── */
+        .hero {
+            min-height: 100vh; display: flex; align-items: center;
+            padding: 120px 2rem 80px; position: relative;
+        }
+        .hero-inner {
+            max-width: 1280px; margin: 0 auto; width: 100%;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+            position: relative; z-index: 2;
+        }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(13,148,136,0.15); border: 1px solid rgba(13,148,136,0.3);
+            padding: 6px 16px; border-radius: 100px; font-size: 0.8rem;
+            font-weight: 700; color: var(--primary-light); margin-bottom: 1.5rem;
+        }
+        .hero-badge .pulse-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--primary-light); animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.5); }
+        }
+        .hero h1 {
+            font-size: clamp(3rem, 6vw, 5rem);
+            font-weight: 800; line-height: 1.05; margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #ffffff 30%, rgba(255,255,255,0.3) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            letter-spacing: -0.04em;
+        }
+        .hero h1 em {
+            font-style: normal;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-desc {
+            font-size: 1.15rem; line-height: 1.7; color: var(--text-muted);
+            margin-bottom: 2.5rem; max-width: 520px;
+        }
+        .hero-cta { display: flex; gap: 1rem; margin-bottom: 3rem; flex-wrap: wrap; }
+        .hero-stats {
+            display: flex; gap: 2.5rem; padding-top: 2rem;
+            border-top: 1px solid var(--border);
+        }
+        .hero-stat-num {
+            font-size: 1.8rem; font-weight: 900;
+            background: linear-gradient(135deg, var(--primary-light), white);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .hero-stat-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+
+        /* Hero Visual */
+        .hero-visual {
+            position: relative;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .hero-image-wrapper {
+            position: relative; border-radius: 24px; overflow: hidden;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.4), var(--glow);
+            border: 1px solid var(--border);
+            animation: heroFloat 6s ease-in-out infinite;
+        }
+        .hero-image-wrapper img { width: 100%; }
+        @keyframes heroFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        .hero-float-card {
+            position: absolute; padding: 14px 18px;
+            background: rgba(2,6,23,0.8); backdrop-filter: blur(12px);
+            border: 1px solid var(--border); border-radius: 14px;
+            display: flex; align-items: center; gap: 12px;
+            animation: floatCard 4s ease-in-out infinite alternate;
+            z-index: 5;
+        }
+        .hero-float-card.card-ats { top: 15%; right: -30px; animation-delay: 0s; }
+        .hero-float-card.card-speed { bottom: 20%; left: -40px; animation-delay: 1s; }
+        @keyframes floatCard {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(5px, -8px); }
+        }
+        .float-card-icon {
+            width: 40px; height: 40px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; font-weight: 800;
+        }
+        .float-card-icon.teal { background: rgba(13,148,136,0.2); color: var(--primary-light); }
+        .float-card-icon.rose { background: rgba(244,63,94,0.2); color: var(--accent); }
+        .float-card-text { font-weight: 700; font-size: 0.85rem; }
+        .float-card-sub { font-size: 0.7rem; color: var(--text-muted); }
+
+        /* ── Partners / Tech Strip ────────────────────── */
+        .partners {
+            padding: 4rem 2rem; border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        .partners-inner {
+            max-width: 1280px; margin: 0 auto; text-align: center;
+        }
+        .partners-label {
+            font-size: 0.75rem; font-weight: 800; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 3px; margin-bottom: 2rem;
+        }
+        .partners-grid {
+            display: flex; justify-content: center; gap: 4rem;
+            align-items: center; flex-wrap: wrap;
+        }
+        .partner-item {
+            font-size: 1.1rem; font-weight: 800; color: rgba(255,255,255,0.25);
+            transition: color 0.3s; letter-spacing: 1px;
+        }
+        .partner-item:hover { color: rgba(255,255,255,0.6); }
+
+        /* ── Features Section ─────────────────────────── */
+        .features { padding: 8rem 2rem; }
+        .features-inner { max-width: 1280px; margin: 0 auto; }
+        .section-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 0.75rem; font-weight: 800; color: var(--primary-light);
+            text-transform: uppercase; letter-spacing: 2px; margin-bottom: 1rem;
+        }
+        .section-title {
+            font-size: clamp(2rem, 4vw, 3rem); font-weight: 900;
+            line-height: 1.1; margin-bottom: 1rem;
+        }
+        .section-desc { color: var(--text-muted); font-size: 1.1rem; max-width: 600px; line-height: 1.6; margin-bottom: 4rem; }
+        .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+        .feature-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius); padding: 3rem 2rem; transition: all 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative; overflow: hidden;
+            backdrop-filter: blur(20px);
+        }
+        .feature-card::after {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(34, 211, 238, 0.1), transparent 50%);
+            opacity: 0; transition: opacity 0.4s;
+        }
+        .feature-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: rgba(34, 211, 238, 0.3);
+            background: rgba(255, 255, 255, 0.04);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5), 0 0 20px rgba(34, 211, 238, 0.1);
+        }
+        .feature-card:hover::after { opacity: 1; }
+        .feature-icon {
+            width: 64px; height: 64px; border-radius: 18px;
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.1), transparent);
+            border: 1px solid rgba(34, 211, 238, 0.2);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; margin-bottom: 2.5rem; color: var(--primary);
+            text-shadow: 0 0 20px rgba(34, 211, 238, 0.5);
+        }
+        .feature-card h3 { font-size: 1.4rem; font-weight: 700; margin-bottom: 1rem; letter-spacing: -0.01em; }
+        .feature-card p { color: var(--text-muted); font-size: 1rem; line-height: 1.6; }
+
+        /* ── Showcase Section (Image + Text) ───────────── */
+        .showcase { padding: 6rem 2rem; }
+        .showcase-inner {
+            max-width: 1280px; margin: 0 auto;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+        }
+        .showcase-inner.reverse { direction: rtl; }
+        .showcase-inner.reverse > * { direction: ltr; }
+        .showcase-img {
+            border-radius: 20px; overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+        }
+        .showcase-img img { width: 100%; height: 100%; object-fit: cover; }
+        .showcase-text .section-badge { margin-bottom: 1rem; }
+        .showcase-text h2 { font-size: 2.2rem; font-weight: 900; margin-bottom: 1.25rem; line-height: 1.15; }
+        .showcase-text p { color: var(--text-muted); font-size: 1rem; line-height: 1.7; margin-bottom: 2rem; }
+        .showcase-list { list-style: none; padding: 0; display: grid; gap: 12px; }
+        .showcase-list li {
+            display: flex; align-items: center; gap: 12px;
+            font-size: 0.95rem; font-weight: 600;
+        }
+        .showcase-list .check {
+            width: 24px; height: 24px; border-radius: 8px;
+            background: rgba(13,148,136,0.15); color: var(--primary-light);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.8rem; flex-shrink: 0;
+        }
+
+        /* ── Steps Section ────────────────────────────── */
+        .steps { padding: 8rem 2rem; }
+        .steps-inner { max-width: 1280px; margin: 0 auto; text-align: center; }
+        .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 4rem; }
+        .step-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 20px; padding: 2.5rem 2rem; position: relative;
+        }
+        .step-num {
+            position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+            width: 40px; height: 40px; border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white; font-weight: 900; font-size: 1rem;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .step-card h3 { font-size: 1.15rem; font-weight: 800; margin: 1rem 0 0.75rem; }
+        .step-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
+
+        /* ── Templates Strip ──────────────────────────── */
+        .templates-section { padding: 6rem 2rem; }
+        .templates-inner { max-width: 1280px; margin: 0 auto; text-align: center; }
+        .tmpl-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem;
+            margin-top: 3rem;
+        }
+        .tmpl-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 16px; padding: 1.5rem; transition: all 0.3s;
+            cursor: pointer; text-align: left;
+        }
+        .tmpl-card:hover {
+            transform: translateY(-8px); border-color: rgba(13,148,136,0.3);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .tmpl-preview {
+            aspect-ratio: 3/4; background: rgba(255,255,255,0.03);
+            border-radius: 10px; margin-bottom: 1.25rem; padding: 1rem;
+            display: flex; flex-direction: column; gap: 6px;
+            position: relative; overflow: hidden;
+        }
+        .tmpl-line { height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; }
+        .tmpl-title-bar { height: 10px; width: 40%; background: rgba(255,255,255,0.12); border-radius: 4px; margin-bottom: 6px; }
+        .tmpl-badge {
+            position: absolute; top: 8px; right: 8px;
+            font-size: 0.6rem; font-weight: 800; padding: 3px 8px;
+            border-radius: 4px; background: rgba(13,148,136,0.2);
+            color: var(--primary-light);
+        }
+        .tmpl-card h3 { font-size: 1rem; font-weight: 800; margin-bottom: 0.4rem; }
+        .tmpl-card p { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; }
+
+        /* ── Testimonials ─────────────────────────────── */
+        .testimonials { padding: 6rem 2rem; border-top: 1px solid var(--border); }
+        .testimonials-inner { max-width: 1280px; margin: 0 auto; text-align: center; }
+        .test-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+        .test-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 20px; padding: 2rem; text-align: left;
+        }
+        .test-stars { color: #fbbf24; font-size: 0.9rem; margin-bottom: 1rem; letter-spacing: 2px; }
+        .test-quote { color: var(--text-muted); font-size: 0.9rem; line-height: 1.7; margin-bottom: 1.5rem; font-style: italic; }
+        .test-author { display: flex; align-items: center; gap: 12px; }
+        .test-avatar {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 0.9rem; color: white;
+        }
+        .test-name { font-weight: 700; font-size: 0.9rem; }
+        .test-role { font-size: 0.75rem; color: var(--text-muted); }
+
+        /* ── CTA Banner ───────────────────────────────── */
+        .cta-section { padding: 6rem 2rem 8rem; }
+        .cta-banner {
+            max-width: 1100px; margin: 0 auto;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, #042f2e 100%);
+            border: 1px solid rgba(13,148,136,0.3);
+            border-radius: 32px; padding: 5rem; text-align: center;
+            position: relative; overflow: hidden;
+        }
+        .cta-banner::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(circle at 30% 50%, rgba(13,148,136,0.2), transparent 60%);
+        }
+        .cta-banner h2 {
+            font-size: clamp(2rem, 4vw, 3rem); font-weight: 900;
+            margin-bottom: 1.25rem; position: relative;
+        }
+        .cta-banner p { color: rgba(255,255,255,0.7); margin-bottom: 2.5rem; font-size: 1.1rem; position: relative; }
+        .cta-banner .btn { position: relative; }
+
+        /* ── Footer ───────────────────────────────────── */
+        .footer {
+            padding: 5rem 2rem 2rem; border-top: 1px solid var(--border);
+        }
+        .footer-inner {
+            max-width: 1280px; margin: 0 auto;
+            display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem;
+        }
+        .footer-brand p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; margin-top: 1rem; }
+        .footer-col h4 { font-weight: 800; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1.25rem; color: var(--text-muted); }
+        .footer-col a { display: block; color: rgba(255,255,255,0.5); font-size: 0.9rem; padding: 4px 0; transition: color 0.2s; }
+        .footer-col a:hover { color: var(--primary-light); }
+        .footer-bottom { text-align: center; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.8rem; }
+
+        /* ── Scroll Animations ────────────────────────── */
+        .reveal {
+            opacity: 0; transform: translateY(30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* ── Mobile Menu ──────────────────────────────── */
+        .mobile-toggle {
+            display: none; background: none; border: none; color: white;
+            font-size: 1.5rem; cursor: pointer; padding: 4px;
+        }
+
+        /* ── Responsive ───────────────────────────────── */
+        @media (max-width: 992px) {
+            .hero-inner, .showcase-inner, .showcase-inner.reverse { grid-template-columns: 1fr; text-align: center; }
+            .hero-desc { margin: 0 auto 2.5rem; }
+            .hero-cta { justify-content: center; }
+            .hero-stats { justify-content: center; }
+            .hero-visual { margin-top: 2rem; }
+            .showcase-inner.reverse { direction: ltr; }
+            .feature-grid, .steps-grid, .test-grid { grid-template-columns: 1fr; max-width: 500px; margin-left: auto; margin-right: auto; }
+            .tmpl-grid { grid-template-columns: 1fr 1fr; }
+            .footer-inner { grid-template-columns: 1fr 1fr; }
+            .nav-links { display: none; }
+            .mobile-toggle { display: block; }
+        }
+        @media (max-width: 576px) {
+            .tmpl-grid { grid-template-columns: 1fr; }
+            .footer-inner { grid-template-columns: 1fr; }
+            .partners-grid { gap: 2rem; }
+            .hero-float-card { display: none; }
+        }
+        /* ── AI Chatbot Widget ────────────────────────── */
+        .ai-assistant {
+            position: fixed; bottom: 30px; right: 30px; z-index: 2000;
+            display: flex; flex-direction: column; align-items: flex-end;
+            pointer-events: none;
+        }
+        .ai-assistant * { pointer-events: auto; }
+
+        .ai-bubble {
+            width: 64px; height: 64px; border-radius: 20px;
+            background: linear-gradient(135deg, #22d3ee 0%, #8b5cf6 100%);
+            box-shadow: 0 10px 40px rgba(34, 211, 238, 0.3);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative; overflow: hidden;
+        }
+        .ai-bubble:hover { transform: scale(1.1) rotate(10deg); }
+        .ai-bubble i { font-size: 1.5rem; color: white; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+
+        .chat-window {
+            position: absolute; bottom: 85px; right: 0;
+            width: 380px; height: 520px;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px;
+            display: flex; flex-direction: column;
+            transform: translateY(20px) scale(0.95); opacity: 0;
+            visibility: hidden; transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            box-shadow: 0 40px 100px rgba(0,0,0,0.8);
+            overflow: hidden;
+        }
+        .chat-window.active { transform: translateY(0) scale(1); opacity: 1; visibility: visible; }
+        
+        .chat-header {
+            padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex; align-items: center; gap: 12px;
+            background: linear-gradient(90deg, rgba(34, 211, 238, 0.05), transparent);
+        }
+        .chat-header-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.8rem; color: white; }
+        .chat-header-info h4 { font-size: 0.9rem; font-weight: 800; color: white; }
+        .chat-header-info span { font-size: 0.7rem; color: var(--primary); font-weight: 700; letter-spacing: 1px; }
+
+        .chat-messages { flex: 1; padding: 1.5rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; }
+        .msg { max-width: 80%; padding: 12px 16px; border-radius: 14px; font-size: 0.85rem; line-height: 1.5; }
+        .msg-ai { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #e2e8f0; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .msg-user { background: var(--primary); color: white; font-weight: 600; align-self: flex-end; border-bottom-right-radius: 2px; box-shadow: 0 10px 20px rgba(34, 211, 238, 0.2); }
+
+        .chat-input-area { padding: 1.25rem; border-top: 1px solid rgba(255,255,255,0.05); display: flex; gap: 10px; }
+        .chat-input {
+            flex: 1; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; padding: 12px 16px; color: white; font-family: var(--font); font-size: 0.85rem;
+            outline: none; transition: all 0.3s;
+        }
+        .chat-input:focus { border-color: var(--primary); background: rgba(255,255,255,0.06); }
+        .chat-send {
+            width: 44px; height: 44px; border-radius: 12px; background: var(--primary);
+            border: none; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s;
+        }
+        .chat-send:hover { transform: scale(1.05); box-shadow: 0 0 20px var(--primary); }
+
+        @media (max-width: 576px) {
+            .chat-window { width: calc(100vw - 40px); right: -10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-mesh" id="three-bg"></div>
+    <div class="bg-glow"></div>
+    <div class="floating-confetti" id="confetti-container" style="display:none;"></div>
+
+    <!-- AI Assistant Widget -->
+    <div class="ai-assistant">
+        <div class="chat-window" id="ai-chat-window">
+            <div class="chat-header">
+                <div class="chat-header-icon">AI</div>
+                <div class="chat-header-info">
+                    <h4>Nahsan Assistant</h4>
+                    <span>Online & Ready to Help</span>
+                </div>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="msg msg-ai">👋 Hello! I'm your AI career assistant. Need help with your resume or interview prep?</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="chat-input" placeholder="Type your career question...">
+                <button class="chat-send" id="chat-send">➤</button>
+            </div>
+        </div>
+        <div class="ai-bubble" id="ai-bubble-toggle">
+            <div class="glow-ring"></div>
+            <span style="font-size:1.5rem">🤖</span>
+        </div>
+    </div>
+
+    <!-- ═══ NAVBAR ═══ -->
+    <nav class="navbar" id="main-navbar">
+        <div class="nav-inner">
+            <a href="index.html" class="nav-brand">
+                <img src="assets/logo.svg" alt="Nahsan">
+            </a>
+            <div class="nav-links" id="nav-links-desktop">
+                <a href="templates.html">Templates</a>
+                <a href="improve.html">ATS Optimizer</a>
+                <a href="cover-letter.html">Cover Letter</a>
+                <a href="interview.html">Interview Prep</a>
+            </div>
+            <div class="nav-actions">
+                <a id="nav-login" href="auth.html" class="btn btn-ghost">Log In</a>
+                <a id="nav-profile" href="profile.html" class="btn btn-ghost" style="display:none;">Profile</a>
+                <button id="logout-btn" class="btn btn-primary" style="display:none;">Sign Out</button>
+                <button class="mobile-toggle" id="mobile-menu-btn" aria-label="Menu">☰</button>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- ═══ HERO ═══ -->
+        <section class="hero">
+            <div class="hero-inner">
+                <div class="hero-content">
+                    <div class="hero-badge">
+                        <span class="pulse-dot"></span>
+                        Now Powered by Advanced Algorithms
+                    </div>
+                    <h1>Build a resume that <em>wins interviews.</em></h1>
+                    <p class="hero-desc">The professional career workspace for ambitious professionals. Generate ATS-optimized resumes, craft compelling cover letters, and master your interview prep — all in one platform.</p>
+                    <div class="hero-cta">
+                        <a href="create.html" class="btn btn-primary btn-large">🚀 Build My Resume</a>
+                        <a href="templates.html" class="btn btn-ghost btn-large">Browse Templates</a>
+                    </div>
+                    <div class="hero-stats">
+                        <div>
+                            <div class="hero-stat-num">10K+</div>
+                            <div class="hero-stat-label">Resumes Built</div>
+                        </div>
+                        <div>
+                            <div class="hero-stat-num">98%</div>
+                            <div class="hero-stat-label">ATS Pass Rate</div>
+                        </div>
+                        <div>
+                            <div class="hero-stat-num">8s</div>
+                            <div class="hero-stat-label">Avg Gen Time</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="hero-image-wrapper">
+                        <img src="assets/hero-bg-light.png" alt="Resume Builder Interface" loading="eager">
+                    </div>
+                    <div class="hero-float-card card-ats">
+                        <div class="float-card-icon teal">98</div>
+                        <div>
+                            <div class="float-card-text">ATS Score</div>
+                            <div class="float-card-sub">Excellent Match</div>
+                        </div>
+                    </div>
+                    <div class="hero-float-card card-speed">
+                        <div class="float-card-icon rose">⚡</div>
+                        <div>
+                            <div class="float-card-text">Professional Generation</div>
+                            <div class="float-card-sub">Real-time building</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ PARTNERS STRIP ═══ -->
+        <section class="partners">
+            <div class="partners-inner">
+                <div class="partners-label">Powered by industry-leading technology</div>
+                <div class="partners-grid">
+                    <span class="partner-item">Modern Algorithms</span>
+                    <span class="partner-item">Puter.js</span>
+                    <span class="partner-item">Supabase</span>
+                    <span class="partner-item">Netlify</span>
+                    <span class="partner-item">html2pdf</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ FEATURES ═══ -->
+        <section class="features reveal">
+            <div class="features-inner">
+                <div class="section-badge">✦ FEATURES</div>
+                <div class="section-title">Everything you need to get hired.</div>
+                <div class="section-desc">Purpose-built professional tools designed to give you an unfair advantage in the job market.</div>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">✨</div>
+                        <h3>Live Generation</h3>
+                        <p>Watch as your resume is written in real-time. See every section come to life as it's generated — no more waiting.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🎯</div>
+                        <h3>ATS Score Optimizer</h3>
+                        <p>Beat the bots. Get instant keyword matching, compatibility scores, and professional rewrites tailored to any job description.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📄</div>
+                        <h3>Pixel-Perfect PDF</h3>
+                        <p>Generate professional, print-ready PDFs that look stunning on every screen and pass every recruiter's eye test.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">✉️</div>
+                        <h3>Cover Letter Writer</h3>
+                        <p>Generate compelling, personalized cover letters in seconds that complement your resume and speak to the role.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🎤</div>
+                        <h3>Interview Architect</h3>
+                        <p>Professional interview prep with custom Q&A sets, behavioral scenarios, and technical challenges for your target role.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔮</div>
+                        <h3>Smart Rewrite</h3>
+                        <p>One-click enhancement for any bullet point. Transform basic descriptions into impactful, metric-driven achievements.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ SHOWCASE: ATS ═══ -->
+        <section class="showcase reveal">
+            <div class="showcase-inner">
+                <div class="showcase-img">
+                    <img src="assets/feature-ats.png" alt="Optimization Dashboard">
+                </div>
+                <div class="showcase-text">
+                    <div class="section-badge">🎯 ATS OPTIMIZATION</div>
+                    <h2>Score higher. Get noticed. Land interviews.</h2>
+                    <p>Our technology analyzes your resume against real ATS algorithms used by Fortune 500 companies. Get actionable insights and automatic rewrites.</p>
+                    <ul class="showcase-list">
+                        <li><span class="check">✓</span> Real-time keyword matching against job descriptions</li>
+                        <li><span class="check">✓</span> Section-by-section improvement suggestions</li>
+                        <li><span class="check">✓</span> One-click optimization for weak areas</li>
+                        <li><span class="check">✓</span> Industry-specific scoring benchmarks</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ SHOWCASE: Cover Letter ═══ -->
+        <section class="showcase reveal">
+            <div class="showcase-inner reverse">
+                <div class="showcase-img">
+                    <img src="assets/feature-coverletter.png" alt="Cover Letter Generator">
+                </div>
+                <div class="showcase-text">
+                    <div class="section-badge">✉️ COVER LETTERS</div>
+                    <h2>Persuasive letters that actually get read.</h2>
+                    <p>Our platform crafts personalized cover letters by analyzing the job requirements and weaving your story into a compelling narrative.</p>
+                    <ul class="showcase-list">
+                        <li><span class="check">✓</span> Tailored to each specific job description</li>
+                        <li><span class="check">✓</span> Professional tone matching your industry</li>
+                        <li><span class="check">✓</span> One-click generation in under 10 seconds</li>
+                        <li><span class="check">✓</span> Copy, edit, and download instantly</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ HOW IT WORKS ═══ -->
+        <section class="steps reveal">
+            <div class="steps-inner">
+                <div class="section-badge">⚡ HOW IT WORKS</div>
+                <div class="section-title" style="margin-bottom: 0;">Three steps to your dream job.</div>
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <div class="step-num">1</div>
+                        <h3>Fill In Your Details</h3>
+                        <p>Enter your experience, education, and skills — or upload your existing resume. Our wizard guides you through every section.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">2</div>
+                        <h3>Modern Generation</h3>
+                        <p>Our advanced algorithms analyze your profile, optimize for ATS, and generate a stunning professional resume in real-time.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">3</div>
+                        <h3>Download & Apply</h3>
+                        <p>Download your pixel-perfect PDF, generate a matching cover letter, and prep for interviews — all from one dashboard.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ TEMPLATES PREVIEW ═══ -->
+        <section class="templates-section reveal">
+            <div class="templates-inner">
+                <div class="section-badge">📑 TEMPLATES</div>
+                <div class="section-title">Start with a winning strategy.</div>
+                <div class="section-desc" style="margin: 0 auto 0;">Each template is architected for specific career paths and ATS systems.</div>
+                <div class="tmpl-grid">
+                    <a href="create.html" class="tmpl-card" onclick="localStorage.setItem('svsAiTemplate','Modern Minimalist')">
+                        <div class="tmpl-preview" style="border-top: 4px solid var(--primary);">
+                            <span class="tmpl-badge">POPULAR</span>
+                            <div class="tmpl-title-bar"></div>
+                            <div class="tmpl-line" style="width:80%"></div>
+                            <div class="tmpl-line" style="width:90%"></div>
+                            <div class="tmpl-line" style="width:65%"></div>
+                        </div>
+                        <h3>Modern Minimalist</h3>
+                        <p>Clean, high-white-space design for creative & startup roles.</p>
+                    </a>
+                    <a href="create.html" class="tmpl-card" onclick="localStorage.setItem('svsAiTemplate','ATS Optimized')">
+                        <div class="tmpl-preview" style="border-left: 4px solid #64748b;">
+                            <span class="tmpl-badge">SAFE</span>
+                            <div class="tmpl-title-bar" style="width:55%;margin:0 auto"></div>
+                            <div class="tmpl-line"></div>
+                            <div class="tmpl-line"></div>
+                            <div class="tmpl-line" style="width:70%"></div>
+                        </div>
+                        <h3>ATS Optimized</h3>
+                        <p>Machine-friendly layout to bypass complex filtering.</p>
+                    </a>
+                    <a href="create.html" class="tmpl-card" onclick="localStorage.setItem('svsAiTemplate','Software Engineer')">
+                        <div class="tmpl-preview" style="border-top: 4px solid var(--accent);">
+                            <span class="tmpl-badge">TECH</span>
+                            <div class="tmpl-title-bar"></div>
+                            <div style="display:flex;gap:4px;margin-bottom:6px">
+                                <div style="height:8px;width:30%;background:rgba(244,63,94,0.2);border-radius:3px"></div>
+                                <div style="height:8px;width:40%;background:rgba(56,189,248,0.2);border-radius:3px"></div>
+                            </div>
+                            <div class="tmpl-line"></div>
+                            <div class="tmpl-line" style="width:75%"></div>
+                        </div>
+                        <h3>Software Engineer</h3>
+                        <p>Focus on tech stacks, GitHub, and engineering impact.</p>
+                    </a>
+                    <a href="create.html" class="tmpl-card" onclick="localStorage.setItem('svsAiTemplate','Executive Leadership')">
+                        <div class="tmpl-preview" style="border-left: 4px solid #fbbf24;">
+                            <span class="tmpl-badge">PREMIUM</span>
+                            <div class="tmpl-title-bar" style="width:50%"></div>
+                            <div style="height:1px;background:rgba(255,255,255,0.08);margin-bottom:6px"></div>
+                            <div class="tmpl-line"></div>
+                            <div class="tmpl-line" style="width:85%"></div>
+                        </div>
+                        <h3>Executive Leadership</h3>
+                        <p>Authoritative layout for senior & C-suite roles.</p>
+                    </a>
+                </div>
+                <div style="text-align:center;margin-top:2.5rem">
+                    <a href="templates.html" class="btn btn-ghost">View All Templates →</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ TESTIMONIALS ═══ -->
+        <section class="testimonials reveal">
+            <div class="testimonials-inner">
+                <div class="section-badge">💬 TESTIMONIALS</div>
+                <div class="section-title">Loved by career builders.</div>
+                <div class="test-grid">
+                    <div class="test-card">
+                        <div class="test-stars">★★★★★</div>
+                        <p class="test-quote">"This tool completely transformed my job search. I went from zero callbacks to 5 interviews in my first week. The ATS optimization is a game changer."</p>
+                        <div class="test-author">
+                            <div class="test-avatar">AR</div>
+                            <div>
+                                <div class="test-name">Aiden R.</div>
+                                <div class="test-role">Software Engineer at Google</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="test-card">
+                        <div class="test-stars">★★★★★</div>
+                        <p class="test-quote">"The AI streaming is incredibly satisfying to watch. It feels like having a professional writer working right beside you. Absolutely premium experience."</p>
+                        <div class="test-author">
+                            <div class="test-avatar">SK</div>
+                            <div>
+                                <div class="test-name">Sara K.</div>
+                                <div class="test-role">Product Manager at Meta</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="test-card">
+                        <div class="test-stars">★★★★★</div>
+                        <p class="test-quote">"I used the interview prep feature before my final round and it predicted 3 out of 5 questions they asked. Landed the offer the same week!"</p>
+                        <div class="test-author">
+                            <div class="test-avatar">MP</div>
+                            <div>
+                                <div class="test-name">Marcus P.</div>
+                                <div class="test-role">Data Scientist at Amazon</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ CTA BANNER ═══ -->
+        <section class="cta-section reveal">
+            <div class="cta-banner">
+                <h2>Ready to build your next career move?</h2>
+                <p>Join thousands of professionals who've leveled up their job search with Nahsan.</p>
+                <a href="auth.html" class="btn btn-white btn-large">Get Started for Free →</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- ═══ FOOTER ═══ -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <img src="assets/logo.svg" alt="Nahsan" style="height:28px">
+                <p>The ultimate professional career assistant. Built for modern professionals who want to stand out.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Product</h4>
+                <a href="create.html">Build Resume</a>
+                <a href="templates.html">Templates</a>
+                <a href="improve.html">ATS Analysis</a>
+                <a href="cover-letter.html">Cover Letters</a>
+                <a href="interview.html">Interview Prep</a>
+            </div>
+            <div class="footer-col">
+                <h4>Resources</h4>
+                <a href="#">Blog</a>
+                <a href="#">Career Guide</a>
+                <a href="#">FAQ</a>
+                <a href="support.html">Support</a>
+            </div>
+            <div class="footer-col">
+                <h4>Legal</h4>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Cookie Policy</a>
+            </div>
+        </div>
+        <div class="footer-bottom">&copy; 2024 Nahsan. All rights reserved.</div>
+    </footer>
+
+    <script src="js/home.js?v=no-main-3d"></script>
+    <script src="js/visuals.js?v=no-main-3d"></script>
+    <script>
+        // ── Scroll Reveal Animation ─────────────────────
+        const reveals = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        reveals.forEach(el => observer.observe(el));
+
+        // ── Navbar scroll effect ────────────────────────
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('main-navbar');
+            if (window.scrollY > 50) {
+                nav.style.background = 'rgba(2,6,23,0.9)';
+            } else {
+                nav.style.background = 'rgba(2,6,23,0.6)';
+            }
+        });
+
+        // ── Mobile menu toggle ──────────────────────────
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const navLinks = document.getElementById('nav-links-desktop');
+        if (mobileBtn) {
+            mobileBtn.addEventListener('click', () => {
+                if (navLinks.style.display === 'flex') {
+                    navLinks.style.display = 'none';
+                } else {
+                    navLinks.style.display = 'flex';
+                    navLinks.style.flexDirection = 'column';
+                    navLinks.style.position = 'absolute';
+                    navLinks.style.top = '72px';
+                    navLinks.style.left = '0';
+                    navLinks.style.right = '0';
+                    navLinks.style.padding = '1.5rem 2rem';
+                    navLinks.style.background = 'rgba(2,6,23,0.95)';
+                    navLinks.style.backdropFilter = 'blur(20px)';
+                    navLinks.style.borderBottom = '1px solid var(--border)';
+                    navLinks.style.gap = '1rem';
+                }
+            });
+        }
+        // ── Logout Button ───────────────────────────────
+        document.getElementById("logout-btn")?.addEventListener("click", async () => {
+            await NahsanRuntime.authSignOut();
+            window.location.href = "auth.html";
+        });
+    </script>
+</body>
+</html>
