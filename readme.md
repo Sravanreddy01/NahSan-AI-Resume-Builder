@@ -1,4 +1,4 @@
-# 🚀 Nahsan — Premium AI Career Workspace
+# 🚀 Nahsan — Premium AI Resume Builder
 
 Nahsan is a state-of-the-art, end-to-end career platform that leverages advanced AI to help professionals land their dream jobs. It goes beyond simple resume building by providing a complete suite of ATS optimization, narrative crafting, and interview preparation tools.
 
